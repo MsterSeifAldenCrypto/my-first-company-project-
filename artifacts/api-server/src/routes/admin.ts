@@ -7,8 +7,8 @@ import {
 
 const router: IRouter = Router();
 
-const ADMIN_USERNAME = (process.env.ADMIN_USERNAME ?? "admin").trim();
-const ADMIN_PASSWORD = (process.env.ADMIN_PASSWORD ?? "TQP@2010").trim();
+const ADMIN_USERNAME = process.env.ADMIN_USERNAME?.trim();
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD?.trim();
 
 router.post("/admin/login", async (req, res): Promise<void> => {
   const parsed = AdminLoginBody.safeParse(req.body);
@@ -18,6 +18,11 @@ router.post("/admin/login", async (req, res): Promise<void> => {
   }
 
   const { username, password } = parsed.data;
+
+  if (!ADMIN_USERNAME || !ADMIN_PASSWORD) {
+    res.status(503).json({ error: "Admin login is not configured" });
+    return;
+  }
 
   if (username !== ADMIN_USERNAME || password !== ADMIN_PASSWORD) {
     res.status(401).json({ error: "Invalid username or password" });

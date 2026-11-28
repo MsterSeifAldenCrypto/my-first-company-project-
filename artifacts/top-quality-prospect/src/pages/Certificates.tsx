@@ -27,7 +27,6 @@ import {
   XCircle,
   Clock,
   Key,
-  Lock,
   LogOut,
   Plus,
   Trash2,
@@ -327,35 +326,18 @@ function QrPanel({ cert, compact }: { cert: Certificate; compact?: boolean }) {
 }
 
 /* ───────────── Hidden Admin Section ───────────── */
-const ADMIN_PIN = "1234";
-
 function AdminSection() {
   const queryClient = useQueryClient();
   const { data: session, isLoading: sessionLoading } = useGetAdminSession({
     query: { retry: false, queryKey: getGetAdminSessionQueryKey() },
   });
 
-  // Gate flow: hidden → pin → login
-  const [gate, setGate] = useState<"hidden" | "pin" | "login">("hidden");
-  const [pin, setPin] = useState("");
-  const [pinError, setPinError] = useState(false);
+  const [gate, setGate] = useState<"hidden" | "login" | "demo">("hidden");
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const loginMutation = useAdminLogin();
   const logoutMutation = useAdminLogout();
-
-  const handlePin = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (pin === ADMIN_PIN) {
-      setGate("login");
-      setPin("");
-      setPinError(false);
-    } else {
-      setPinError(true);
-      setPin("");
-    }
-  };
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -403,12 +385,70 @@ function AdminSection() {
     );
   }
 
+  if (gate === "demo") {
+    const demoCertificates = [
+      { number: "DEMO-2026-001", holder: "Sample Technician A", method: "Ultrasonic Testing", level: "II", status: "valid" },
+      { number: "DEMO-2026-002", holder: "Sample Technician B", method: "Radiographic Testing", level: "I", status: "expired" },
+      { number: "DEMO-2026-003", holder: "Sample Technician C", method: "Magnetic Particle Testing", level: "II", status: "valid" },
+    ];
+
+    return (
+      <section className="py-24 bg-card">
+        <div className="container mx-auto px-4 md:px-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 mb-8 border-b border-white/10 pb-6">
+            <div>
+              <h2 className="text-3xl font-display font-bold text-white uppercase flex items-center gap-3">
+                <ShieldCheck className="w-8 h-8 text-primary" /> Certificate Portal Demo
+              </h2>
+              <p className="text-sm text-muted-foreground mt-3">Sample records only. This preview cannot access or change live certificates.</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="border border-primary/40 text-primary px-3 py-2 text-xs font-display font-bold tracking-wider">READ ONLY</span>
+              <button
+                onClick={() => setGate("login")}
+                data-testid="button-demo-admin-login"
+                className="border border-white/10 text-white px-4 py-2 text-xs font-display font-bold tracking-wider hover:border-primary transition-colors"
+              >
+                ADMIN LOGIN
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
+            {[
+              { label: "Sample Certificates", value: "03" },
+              { label: "Valid", value: "02" },
+              { label: "Expired", value: "01" },
+            ].map((stat) => (
+              <div key={stat.label} className="border border-white/10 bg-background p-6">
+                <div className="text-xs font-display font-bold text-muted-foreground tracking-widest uppercase">{stat.label}</div>
+                <div className="text-3xl font-display font-bold text-white mt-2">{stat.value}</div>
+              </div>
+            ))}
+          </div>
+
+          <div className="space-y-3">
+            {demoCertificates.map((certificate) => (
+              <div key={certificate.number} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border border-white/10 bg-background p-5">
+                <div>
+                  <div className="text-white font-display font-bold">{certificate.number}</div>
+                  <div className="text-sm text-muted-foreground mt-1">{certificate.holder} · {certificate.method} · Level {certificate.level}</div>
+                </div>
+                <StatusBadge status={certificate.status} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   // Hidden state: only a tiny, discreet admin icon at the bottom
   if (gate === "hidden") {
     return (
       <div className="py-10 bg-background flex justify-center">
         <button
-          onClick={() => { setGate("pin"); setPinError(false); }}
+          onClick={() => setGate("demo")}
           data-testid="button-admin-entrance"
           title="Admin"
           className="flex items-center gap-2 text-white/20 hover:text-white/60 transition-colors text-xs font-display tracking-widest uppercase"
@@ -419,56 +459,7 @@ function AdminSection() {
     );
   }
 
-  // PIN gate
-  if (gate === "pin") {
-    return (
-      <section className="py-16 bg-background">
-        <div className="container mx-auto px-4 md:px-6 max-w-sm">
-          <div className="border border-white/10 p-8 bg-card relative">
-            <h2 className="text-lg font-display font-bold text-white mb-6 flex items-center gap-3 justify-center uppercase tracking-wider">
-              <Lock className="w-5 h-5 text-primary" /> Enter Access Code
-            </h2>
-            <form onSubmit={handlePin} className="space-y-4">
-              <input
-                type="password"
-                inputMode="numeric"
-                value={pin}
-                onChange={(e) => setPin(e.target.value)}
-                autoFocus
-                placeholder="••••"
-                data-testid="input-pin"
-                className="w-full bg-background border border-white/10 text-white text-center text-2xl tracking-[0.5em] px-4 py-3 focus:outline-none focus:border-primary transition-colors"
-              />
-              {pinError && (
-                <div className="text-destructive text-xs text-center font-medium" data-testid="text-pin-error">
-                  Incorrect code
-                </div>
-              )}
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => { setGate("hidden"); setPin(""); setPinError(false); }}
-                  className="flex-1 border border-white/10 text-muted-foreground py-3 font-display font-bold tracking-wider text-sm hover:text-white transition-colors"
-                >
-                  CANCEL
-                </button>
-                <button
-                  type="submit"
-                  disabled={!pin}
-                  data-testid="button-pin-submit"
-                  className="flex-1 bg-primary text-primary-foreground py-3 font-display font-bold tracking-wider text-sm hover:bg-primary/90 transition-colors disabled:opacity-50"
-                >
-                  CONTINUE
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  // Login form (after correct PIN)
+  // API routes still enforce the authenticated admin session.
   return (
     <section className="py-16 bg-background">
       <div className="container mx-auto px-4 md:px-6 max-w-md">
@@ -502,7 +493,7 @@ function AdminSection() {
             </div>
             {loginMutation.isError && (
               <div className="text-destructive text-sm bg-destructive/10 p-3 border border-destructive/20 text-center font-medium" data-testid="text-login-error">
-                Invalid credentials — please try again.
+                Login failed. Check your credentials or admin configuration.
               </div>
             )}
             <button
