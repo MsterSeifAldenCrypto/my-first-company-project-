@@ -332,7 +332,7 @@ function AdminSection() {
     query: { retry: false, queryKey: getGetAdminSessionQueryKey() },
   });
 
-  const [gate, setGate] = useState<"hidden" | "demo" | "login">("hidden");
+  const [gate, setGate] = useState<"hidden" | "login">("hidden");
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -388,70 +388,12 @@ function AdminSection() {
     );
   }
 
-  if (gate === "demo") {
-    const demoCertificates = [
-      { number: "DEMO-2026-001", holder: "Sample Technician A", method: "Ultrasonic Testing", level: "II", status: "valid" },
-      { number: "DEMO-2026-002", holder: "Sample Technician B", method: "Radiographic Testing", level: "I", status: "expired" },
-      { number: "DEMO-2026-003", holder: "Sample Technician C", method: "Magnetic Particle Testing", level: "II", status: "valid" },
-    ];
-
-    return (
-      <section className="py-24 bg-card">
-        <div className="container mx-auto px-4 md:px-6">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 mb-8 border-b border-white/10 pb-6">
-            <div>
-              <h2 className="text-3xl font-display font-bold text-white uppercase flex items-center gap-3">
-                <ShieldCheck className="w-8 h-8 text-primary" /> Certificate Portal Demo
-              </h2>
-              <p className="text-sm text-muted-foreground mt-3">Sample records only. This preview cannot access or change live certificates.</p>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="border border-primary/40 text-primary px-3 py-2 text-xs font-display font-bold tracking-wider">READ ONLY</span>
-              <button
-                onClick={() => setGate("login")}
-                data-testid="button-admin-login"
-                className="border border-white/10 text-white px-4 py-2 text-xs font-display font-bold tracking-wider hover:border-primary transition-colors"
-              >
-                ADMIN LOGIN
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
-            {[
-              { label: "Sample Certificates", value: "03" },
-              { label: "Valid", value: "02" },
-              { label: "Expired", value: "01" },
-            ].map((stat) => (
-              <div key={stat.label} className="border border-white/10 bg-background p-6">
-                <div className="text-xs font-display font-bold text-muted-foreground tracking-widest uppercase">{stat.label}</div>
-                <div className="text-3xl font-display font-bold text-white mt-2">{stat.value}</div>
-              </div>
-            ))}
-          </div>
-
-          <div className="space-y-3">
-            {demoCertificates.map((certificate) => (
-              <div key={certificate.number} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border border-white/10 bg-background p-5">
-                <div>
-                  <div className="text-white font-display font-bold">{certificate.number}</div>
-                  <div className="text-sm text-muted-foreground mt-1">{certificate.holder} · {certificate.method} · Level {certificate.level}</div>
-                </div>
-                <StatusBadge status={certificate.status} />
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-    );
-  }
-
   // Hidden state: only a tiny, discreet admin icon at the bottom
   if (gate === "hidden") {
     return (
       <div className="py-10 bg-background flex justify-center">
         <button
-          onClick={() => setGate("demo")}
+          onClick={() => setGate("login")}
           data-testid="button-admin-entrance"
           title="Admin"
           className="flex items-center gap-2 text-white/20 hover:text-white/60 transition-colors text-xs font-display tracking-widest uppercase"

@@ -8,7 +8,7 @@ import {
 const router: IRouter = Router();
 
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME?.trim();
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD?.trim();
 
 router.post("/admin/login", async (req, res): Promise<void> => {
   const parsed = AdminLoginBody.safeParse(req.body);
@@ -17,9 +17,9 @@ router.post("/admin/login", async (req, res): Promise<void> => {
     return;
   }
 
-  if (!ADMIN_USERNAME || !ADMIN_PASSWORD || ADMIN_PASSWORD.length < 12) {
+  if (!ADMIN_USERNAME || !ADMIN_PASSWORD) {
     res.status(503).json({
-      error: "Admin login requires configured credentials and a password of at least 12 characters",
+      error: "Admin login is not configured",
     });
     return;
   }
@@ -32,7 +32,6 @@ router.post("/admin/login", async (req, res): Promise<void> => {
 
   (req.session as any).adminAuthenticated = true;
   (req.session as any).adminUsername = username;
-  (req.session as any).adminAuthVersion = 2;
   res.cookie(ADMIN_AUTH_COOKIE, createAdminToken(username), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",

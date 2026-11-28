@@ -22,6 +22,10 @@ function signature(payload: string): string {
     .digest("base64url");
 }
 
+function legacySignature(payload: string): string {
+  return createHmac("sha256", getSessionSecret()).update(payload).digest("base64url");
+}
+
 export function createAdminToken(username: string): string {
   const payload = Buffer.from(
     JSON.stringify({ username, expiresAt: Date.now() + TOKEN_TTL_SECONDS * 1000 }),
@@ -37,10 +41,15 @@ export function getAdminUsernameFromToken(token: unknown): string | null {
 
   const payload = token.slice(0, separator);
   const providedSignature = Buffer.from(token.slice(separator + 1));
-  const expectedSignature = Buffer.from(signature(payload));
+  const validSignatures = [signature(payload), legacySignature(payload)].map((value) =>
+    Buffer.from(value),
+  );
   if (
-    providedSignature.length !== expectedSignature.length ||
-    !timingSafeEqual(providedSignature, expectedSignature)
+    !validSignatures.some(
+      (expected) =>
+        providedSignature.length === expected.length &&
+        timingSafeEqual(providedSignature, expected),
+    )
   ) {
     return null;
   }

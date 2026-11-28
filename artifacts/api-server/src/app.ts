@@ -58,23 +58,14 @@ app.use(
   }),
 );
 
-// Invalidate older admin sessions and rehydrate the current signed token for
-// Vercel Serverless instances that do not share an express-session store.
+// Vercel Serverless instances do not share express-session's in-memory store.
+// Rehydrate the admin identity from a signed cookie so every instance can
+// authorize the same browser consistently.
 app.use((req, _res, next) => {
-  const sessionState = req.session as any;
-  if (
-    sessionState.adminAuthVersion !== 2 &&
-    (sessionState.adminAuthenticated || sessionState.adminUsername)
-  ) {
-    delete sessionState.adminAuthenticated;
-    delete sessionState.adminUsername;
-    sessionState.adminAuthVersion = 2;
-  }
   const username = getAdminUsernameFromToken(req.cookies?.[ADMIN_AUTH_COOKIE]);
   if (username) {
-    sessionState.adminAuthenticated = true;
-    sessionState.adminUsername = username;
-    sessionState.adminAuthVersion = 2;
+    (req.session as any).adminAuthenticated = true;
+    (req.session as any).adminUsername = username;
   }
   next();
 });
