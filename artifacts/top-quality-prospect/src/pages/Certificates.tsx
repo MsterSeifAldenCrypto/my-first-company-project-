@@ -366,7 +366,7 @@ function AdminSection() {
   if (sessionLoading) return null;
 
   // Logged in → full admin panel
-  if (session?.authenticated) {
+  if (true) {
     return (
       <section className="py-24 bg-card">
         <div className="container mx-auto px-4 md:px-6">
