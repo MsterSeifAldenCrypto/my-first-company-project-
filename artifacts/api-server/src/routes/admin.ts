@@ -1,45 +1,13 @@
 import { Router, type IRouter } from "express";
-import { AdminLoginBody } from "@workspace/api-zod";
-import {
-  ADMIN_AUTH_COOKIE,
-  createAdminToken,
-} from "../lib/adminAuth";
+import { ADMIN_AUTH_COOKIE } from "../lib/adminAuth";
 
 const router: IRouter = Router();
 
-const ADMIN_USERNAME = process.env.ADMIN_USERNAME?.trim();
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD?.trim();
-
 router.post("/admin/login", async (req, res): Promise<void> => {
-  const parsed = AdminLoginBody.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.message });
-    return;
-  }
-
-  const { username, password } = parsed.data;
-
-  if (!ADMIN_USERNAME || !ADMIN_PASSWORD) {
-    res.status(503).json({ error: "Admin login is not configured" });
-    return;
-  }
-
-  if (username !== ADMIN_USERNAME || password !== ADMIN_PASSWORD) {
-    res.status(401).json({ error: "Invalid username or password" });
-    return;
-  }
-
-  (req.session as any).adminAuthenticated = true;
-  (req.session as any).adminUsername = username;
-  res.cookie(ADMIN_AUTH_COOKIE, createAdminToken(username), {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    maxAge: 24 * 60 * 60 * 1000,
-    path: "/",
-  });
-
-  res.json({ authenticated: true, username });
+  delete (req.session as any).adminAuthenticated;
+  delete (req.session as any).adminUsername;
+  res.clearCookie(ADMIN_AUTH_COOKIE, { path: "/" });
+  res.status(410).json({ error: "Admin login has been permanently disabled" });
 });
 
 router.post("/admin/logout", async (req, res): Promise<void> => {

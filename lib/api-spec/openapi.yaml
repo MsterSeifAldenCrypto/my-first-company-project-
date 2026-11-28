@@ -445,22 +445,10 @@ paths:
     post:
       operationId: adminLogin
       tags: [admin]
-      summary: Admin login
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/AdminCredentials"
+      summary: Disabled admin login
       responses:
-        "200":
-          description: Login successful
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AdminSession"
-        "401":
-          description: Invalid credentials
+        "410":
+          description: Admin login is permanently disabled.
           content:
             application/json:
               schema:

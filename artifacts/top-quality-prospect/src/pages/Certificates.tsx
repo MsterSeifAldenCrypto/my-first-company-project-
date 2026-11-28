@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import {
   useVerifyCertificate,
-  useAdminLogin,
   useAdminLogout,
   useGetAdminSession,
   useGetCertificateStats,
@@ -26,7 +25,6 @@ import {
   CheckCircle2,
   XCircle,
   Clock,
-  Key,
   LogOut,
   Plus,
   Trash2,
@@ -332,24 +330,9 @@ function AdminSection() {
     query: { retry: false, queryKey: getGetAdminSessionQueryKey() },
   });
 
-  const [gate, setGate] = useState<"hidden" | "login" | "demo">("hidden");
+  const [gate, setGate] = useState<"hidden" | "demo">("hidden");
 
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const loginMutation = useAdminLogin();
   const logoutMutation = useAdminLogout();
-
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    loginMutation.mutate({ data: { username, password } }, {
-      onSuccess: () => {
-        queryClient.invalidateQueries();
-        setUsername("");
-        setPassword("");
-        setGate("hidden");
-      },
-    });
-  };
 
   const handleLogout = () => {
     logoutMutation.mutate(undefined, {
@@ -402,16 +385,7 @@ function AdminSection() {
               </h2>
               <p className="text-sm text-muted-foreground mt-3">Sample records only. This preview cannot access or change live certificates.</p>
             </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="border border-primary/40 text-primary px-3 py-2 text-xs font-display font-bold tracking-wider">READ ONLY</span>
-              <button
-                onClick={() => setGate("login")}
-                data-testid="button-demo-admin-login"
-                className="border border-white/10 text-white px-4 py-2 text-xs font-display font-bold tracking-wider hover:border-primary transition-colors"
-              >
-                ADMIN LOGIN
-              </button>
-            </div>
+            <span className="border border-primary/40 text-primary px-3 py-2 text-xs font-display font-bold tracking-wider w-fit">READ ONLY</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
@@ -459,56 +433,7 @@ function AdminSection() {
     );
   }
 
-  // API routes still enforce the authenticated admin session.
-  return (
-    <section className="py-16 bg-background">
-      <div className="container mx-auto px-4 md:px-6 max-w-md">
-        <div className="border border-white/10 p-8 bg-card relative">
-          <div className="absolute top-0 left-0 w-full h-1 bg-primary/20" />
-          <h2 className="text-2xl font-display font-bold text-white mb-8 flex items-center gap-3 justify-center uppercase tracking-wider">
-            <Key className="w-6 h-6 text-primary" /> Admin Portal
-          </h2>
-          <form onSubmit={handleLogin} className="space-y-6">
-            <div>
-              <label className="block text-xs font-display font-bold text-muted-foreground tracking-widest uppercase mb-2">Username</label>
-              <input
-                type="text"
-                value={username}
-                autoComplete="username"
-                onChange={(e) => setUsername(e.target.value)}
-                data-testid="input-username"
-                className="w-full bg-background border border-white/10 text-white px-4 py-3 focus:outline-none focus:border-primary transition-colors"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-display font-bold text-muted-foreground tracking-widest uppercase mb-2">Password</label>
-              <input
-                type="password"
-                value={password}
-                autoComplete="current-password"
-                onChange={(e) => setPassword(e.target.value)}
-                data-testid="input-password"
-                className="w-full bg-background border border-white/10 text-white px-4 py-3 focus:outline-none focus:border-primary transition-colors"
-              />
-            </div>
-            {loginMutation.isError && (
-              <div className="text-destructive text-sm bg-destructive/10 p-3 border border-destructive/20 text-center font-medium" data-testid="text-login-error">
-                Login failed. Check your credentials or admin configuration.
-              </div>
-            )}
-            <button
-              type="submit"
-              disabled={loginMutation.isPending || !username || !password}
-              data-testid="button-login"
-              className="w-full bg-primary text-primary-foreground py-4 font-display font-bold tracking-wider hover:bg-primary/90 transition-colors disabled:opacity-50 mt-4"
-            >
-              {loginMutation.isPending ? "AUTHENTICATING..." : "AUTHENTICATE"}
-            </button>
-          </form>
-        </div>
-      </div>
-    </section>
-  );
+  return null;
 }
 
 /* ───────────── Admin Dashboard ───────────── */

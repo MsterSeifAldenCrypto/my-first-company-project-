@@ -354,17 +354,9 @@ export const GetStorageObjectResponse = zod.unknown()
 
 
 /**
- * @summary Admin login
+ * @summary Disabled admin login
  */
-export const AdminLoginBody = zod.object({
-  "username": zod.string(),
-  "password": zod.string()
-})
-
-export const AdminLoginResponse = zod.object({
-  "authenticated": zod.boolean(),
-  "username": zod.string().nullish()
-})
+export const AdminLoginResponse = zod.void()
 
 
 /**

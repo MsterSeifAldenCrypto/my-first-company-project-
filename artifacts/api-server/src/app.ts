@@ -7,11 +7,7 @@ import { existsSync } from "fs";
 import { join } from "path";
 import router from "./routes";
 import { logger } from "./lib/logger";
-import {
-  ADMIN_AUTH_COOKIE,
-  getAdminUsernameFromToken,
-  getSessionSecret,
-} from "./lib/adminAuth";
+import { getSessionSecret } from "./lib/adminAuth";
 
 const app: Express = express();
 
@@ -58,15 +54,11 @@ app.use(
   }),
 );
 
-// Vercel Serverless instances do not share express-session's in-memory store.
-// Rehydrate the admin identity from a signed cookie so every instance can
-// authorize the same browser consistently.
+// Clear any previously authenticated admin session. Login and signed admin
+// token authentication are disabled.
 app.use((req, _res, next) => {
-  const username = getAdminUsernameFromToken(req.cookies?.[ADMIN_AUTH_COOKIE]);
-  if (username) {
-    (req.session as any).adminAuthenticated = true;
-    (req.session as any).adminUsername = username;
-  }
+  delete (req.session as any).adminAuthenticated;
+  delete (req.session as any).adminUsername;
   next();
 });
 
