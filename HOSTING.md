@@ -39,9 +39,11 @@ The repo includes `vercel.json` and `api/index.js`; Vercel deploys the whole
 app as one serverless function using the committed prebuilt bundles.
 
 - Framework preset: **Other**. No build/override settings needed.
-- Set `DATABASE_URL`, `SESSION_SECRET`, and `NODE_ENV=production` in the Vercel
-  project settings. Admin login is disabled; the certificate portal's Admin
-  link opens a read-only demo with synthetic records.
+- Set `DATABASE_URL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `SESSION_SECRET`,
+  and `NODE_ENV=production` in the Vercel project settings. Choose a unique
+  admin password of at least 12 characters; do not reuse previously exposed
+  credentials. The Admin link opens a read-only demo with a separate secure
+  sign-in for the live admin panel.
 - **Media caveat:** Vercel's filesystem is ephemeral, so admin uploads stored
   on local disk disappear between invocations. For production media on Vercel,
   point the storage layer at external object storage, or keep media-heavy usage
@@ -50,6 +52,8 @@ app as one serverless function using the committed prebuilt bundles.
 ## Required environment variables
 
 - `DATABASE_URL`: any reachable PostgreSQL database
+- `ADMIN_USERNAME` and `ADMIN_PASSWORD`: admin login; password must be at
+  least 12 characters
 - `SESSION_SECRET`: a long random value (32+ characters)
 - `NODE_ENV=production`
 - `PORT`: supplied by the host when applicable (Hostinger sets it)

@@ -7,7 +7,11 @@ import { existsSync } from "fs";
 import { join } from "path";
 import router from "./routes";
 import { logger } from "./lib/logger";
-import { getSessionSecret } from "./lib/adminAuth";
+import {
+  ADMIN_AUTH_COOKIE,
+  getAdminUsernameFromToken,
+  getSessionSecret,
+} from "./lib/adminAuth";
 
 const app: Express = express();
 
@@ -54,11 +58,24 @@ app.use(
   }),
 );
 
-// Clear any previously authenticated admin session. Login and signed admin
-// token authentication are disabled.
+// Invalidate older admin sessions and rehydrate the current signed token for
+// Vercel Serverless instances that do not share an express-session store.
 app.use((req, _res, next) => {
-  delete (req.session as any).adminAuthenticated;
-  delete (req.session as any).adminUsername;
+  const sessionState = req.session as any;
+  if (
+    sessionState.adminAuthVersion !== 2 &&
+    (sessionState.adminAuthenticated || sessionState.adminUsername)
+  ) {
+    delete sessionState.adminAuthenticated;
+    delete sessionState.adminUsername;
+    sessionState.adminAuthVersion = 2;
+  }
+  const username = getAdminUsernameFromToken(req.cookies?.[ADMIN_AUTH_COOKIE]);
+  if (username) {
+    sessionState.adminAuthenticated = true;
+    sessionState.adminUsername = username;
+    sessionState.adminAuthVersion = 2;
+  }
   next();
 });
 

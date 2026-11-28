@@ -11,6 +11,7 @@ Professional website for Top Quality Prospect, an NDT and industrial inspection 
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - Required env: `DATABASE_URL` — Postgres connection string
+- Required env: `ADMIN_USERNAME` / `ADMIN_PASSWORD` — set unique secrets in the host's secret manager; password must be at least 12 characters.
 
 ## Stack
 
@@ -34,15 +35,15 @@ Professional website for Top Quality Prospect, an NDT and industrial inspection 
 
 - Certificate status is always computed from the expiration date at read time (`valid`/`expired`; `revoked` is preserved) — the stored `status` column is never trusted for display.
 - QR code images (`/api/certificates/qr/:code`) are admin-only (401 otherwise); the URL a QR encodes (`/certificates?verify=CODE`) is public.
-- The small "Admin" link at the bottom of `/certificates` opens a read-only demo populated with synthetic records. Admin login is disabled and the API rejects login attempts.
+- The small "Admin" link at the bottom of `/certificates` opens a read-only demo populated with synthetic records. The demo's "Admin Login" button opens the protected live admin sign-in.
 - Dynamic pages: admin creates pages with custom labeled blocks (heading/text/price/image/video); published pages appear automatically in the navbar and render at `/p/:slug`.
 - Media uploads: admin uploads images/videos from their device in the page editor via App Storage presigned URLs (`POST /api/storage/uploads/request-url`, admin-session gated). Blocks store the `objectPath` (`/objects/uploads/<uuid>`); `src/lib/media.ts#mediaUrl` resolves it to `/api/storage/objects/...` for display.
-- Sessions: `trust proxy` enabled + `proxy: true` + secure cookies in production. Admin login is disabled; legacy admin sessions and signed tokens are invalidated.
+- Sessions: `trust proxy` enabled + `proxy: true` + secure cookies in production. Signed admin tokens use a versioned signature to invalidate older tokens.
 
 ## Product
 
 - Public: home, about, NDT, training, services, certificate verification (blue VALID / red EXPIRED), three-country contact page with interactive map (Egypt HQ with arrows to Saudi Arabia and UAE).
-- Admin: management endpoints remain protected, but no admin login is available. The website exposes only the read-only synthetic demo.
+- Admin: certificate CRUD, QR download/copy, statistics, dynamic page create/edit/publish/delete; every management endpoint requires a server-authenticated admin session.
 
 ## User preferences
 

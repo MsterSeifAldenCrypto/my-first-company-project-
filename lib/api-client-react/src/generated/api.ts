@@ -20,6 +20,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AdminCredentials,
   AdminSession,
   Certificate,
   CertificateInput,
@@ -1265,16 +1266,16 @@ export const getAdminLoginUrl = () => {
 }
 
 /**
- * @summary Disabled admin login
+ * @summary Admin login
  */
-export const adminLogin = async ( options?: Parameters<typeof customFetch>[1]): Promise<unknown> => {
+export const adminLogin = async (adminCredentials: AdminCredentials, options?: Parameters<typeof customFetch>[1]): Promise<AdminSession> => {
 
-  return customFetch<unknown>(getAdminLoginUrl(),
+  return customFetch<AdminSession>(getAdminLoginUrl(),
   {
     ...options,
-    method: 'POST'
-
-
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(adminCredentials)
   }
 );}
 
@@ -1283,8 +1284,8 @@ export const adminLogin = async ( options?: Parameters<typeof customFetch>[1]): 
 
 
 export const getAdminLoginMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminLogin>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof adminLogin>>, TError,void, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminLogin>>, TError,{data: BodyType<AdminCredentials>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof adminLogin>>, TError,{data: BodyType<AdminCredentials>}, TContext> => {
 
 const mutationKey = ['adminLogin'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -1296,10 +1297,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminLogin>>, void> = () => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminLogin>>, {data: BodyType<AdminCredentials>}> = (props) => {
+          const {data} = props ?? {};
 
-
-          return  adminLogin(requestOptions)
+          return  adminLogin(data,requestOptions)
         }
 
 
@@ -1310,18 +1311,18 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type AdminLoginMutationResult = NonNullable<Awaited<ReturnType<typeof adminLogin>>>
-
+    export type AdminLoginMutationBody = BodyType<AdminCredentials>
     export type AdminLoginMutationError = ErrorType<ErrorResponse>
 
     /**
- * @summary Disabled admin login
+ * @summary Admin login
  */
 export const useAdminLogin = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminLogin>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminLogin>>, TError,{data: BodyType<AdminCredentials>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof adminLogin>>,
         TError,
-        void,
+        {data: BodyType<AdminCredentials>},
         TContext
       > => {
       return useMutation(getAdminLoginMutationOptions(options));
